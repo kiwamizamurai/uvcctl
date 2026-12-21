@@ -1,0 +1,10 @@
+.build/
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+.DS_Store
+dist/
+*.pt
+*.part
+*.onnx
+*.gguf

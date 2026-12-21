@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: No comments in Swift sources
+        run: scripts/check-no-comments.sh
+      - name: Homebrew formula renders correctly
+        run: scripts/test-render-formula.sh
+      - name: Lint workflows
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
+
+  build:
+    needs: lint
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Show toolchain
+        run: swift --version
+      - name: Cache SwiftPM
+        uses: actions/cache@v6
+        with:
+          path: .build
+          key: spm-${{ matrix.os }}-${{ hashFiles('Package.resolved', 'Package.swift') }}
+          restore-keys: spm-${{ matrix.os }}-
+      - name: Test
+        run: swift test
+      - name: Build universal binary
+        run: swift build -c release --arch arm64 --arch x86_64
+      - name: Smoke test
+        run: |
+          BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/uvcctl"
+          lipo -info "$BIN"
+          "$BIN" --version
+          "$BIN" --help
+          "$BIN" names
+          "$BIN" list
+          "$BIN" doctor
+          for shell in zsh bash fish; do
+            "$BIN" --generate-completion-script "$shell" > /dev/null
+          done
+          printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}' \
+            | "$BIN" mcp | grep -q '"resultType":"complete"'

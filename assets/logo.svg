@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-label="uvcctl">
+  <g transform="translate(10 10) scale(0.390625)">
+    <rect x="7" y="7" width="498" height="498" rx="105" fill="#ffffff" stroke="#111111" stroke-width="14"/>
+    <path d="M156 130V280C156 335.2 200.8 380 256 380C311.2 380 356 335.2 356 280V130" fill="none" stroke="#111111" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="240" y="132" font-family="SF Mono, Menlo, Consolas, monospace" font-size="104" font-weight="700" fill="#6e7681">uvcctl</text>
+  <text x="244" y="180" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="28" fill="#8b949e">UVC camera control for macOS</text>
+</svg>

@@ -1,0 +1,21 @@
+name: Camera report
+description: Tell us how uvcctl works with your camera
+labels: [camera]
+body:
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `uvcctl doctor`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: worked
+    attributes:
+      label: What works
+      description: Controls that behave correctly, for example zoom and pan/tilt.
+  - type: textarea
+    id: broken
+    attributes:
+      label: What does not work
+      description: Commands, error messages and expected behaviour.
