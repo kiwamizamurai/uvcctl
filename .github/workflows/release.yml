@@ -33,8 +33,6 @@ jobs:
           ref: ${{ env.TAG }}
       - name: Tag matches the declared version
         run: scripts/check-version.sh "$TAG"
-      - name: No comments in Swift sources
-        run: scripts/check-no-comments.sh
       - name: Test
         run: swift test
       - name: Build universal binary

@@ -326,7 +326,7 @@ swift test
 UVCCTL_HW=1 swift test --filter HardwareTests
 ```
 
-Most tests need no camera; the hardware tests run only with `UVCCTL_HW=1`. The sources contain no comments by project convention: names and tests carry the intent.
+Most tests need no camera; the hardware tests run only with `UVCCTL_HW=1`.
 
 CI builds a universal binary and runs the tests on every push. Pushing a tag like `v0.2.0` builds and publishes a GitHub Release.
 

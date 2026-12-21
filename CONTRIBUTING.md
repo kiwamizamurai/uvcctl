@@ -18,7 +18,6 @@ Requirements: macOS 14 or later, Swift 5.9 or later. Most tests need no camera.
 
 ## Rules
 
-- No comments in Swift sources. Use clear names, small functions and tests. `scripts/check-no-comments.sh` enforces this in CI.
 - Everything user-facing is English: CLI messages, README and docs.
 - Camera frames must only go to endpoints the user registered. No telemetry, no default network calls.
 - Add or update tests for behaviour changes. Pure logic belongs in testable functions, not in commands.

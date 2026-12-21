@@ -344,7 +344,11 @@ final class MotionDetector {
         context.render(scaled, toBitmap: &buf, rowBytes: w * 4, bounds: CGRect(x: 0, y: 0, width: w, height: h), format: .BGRA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
         var luma = [UInt8](repeating: 0, count: w * h)
         for i in 0..<(w * h) {
-            luma[i] = UInt8((Int(buf[i * 4]) * 29 + Int(buf[i * 4 + 1]) * 150 + Int(buf[i * 4 + 2]) * 77) >> 8)
+            let b = Int(buf[i * 4])
+            let g = Int(buf[i * 4 + 1])
+            let r = Int(buf[i * 4 + 2])
+            let weighted: Int = b * 29 + g * 150 + r * 77
+            luma[i] = UInt8(weighted >> 8)
         }
         defer { previous = luma }
         guard let prev = previous else { return Overlay() }
