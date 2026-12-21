@@ -24,9 +24,6 @@ jobs:
     timeout-minutes: 40
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
-    outputs:
-      tag: ${{ env.TAG }}
-      sha256: ${{ steps.package.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -45,7 +42,6 @@ jobs:
           lipo -info dist/stage/uvcctl
           dist/stage/uvcctl --version
       - name: Package
-        id: package
         run: |
           VERSION="${TAG#v}"
           ARCHIVE="uvcctl-${VERSION}-macos-universal.tar.gz"
@@ -53,7 +49,6 @@ jobs:
           tar -C dist/stage -czf "dist/${ARCHIVE}" uvcctl LICENSE README.md
           (cd dist && shasum -a 256 "${ARCHIVE}" > "${ARCHIVE}.sha256")
           cat "dist/${ARCHIVE}.sha256"
-          echo "sha256=$(cut -d' ' -f1 "dist/${ARCHIVE}.sha256")" >> "$GITHUB_OUTPUT"
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4
         with:
@@ -67,68 +62,4 @@ jobs:
           else
             gh release create "$TAG" dist/*.tar.gz dist/*.sha256 \
               --title "$TAG" --generate-notes --verify-tag
-          fi
-
-  homebrew:
-    needs: release
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    env:
-      TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
-      TAG: ${{ needs.release.outputs.tag }}
-      SHA256: ${{ needs.release.outputs.sha256 }}
-    steps:
-      - name: Check for the tap deploy key
-        id: gate
-        run: |
-          if [ -z "$TAP_KEY" ]; then
-            echo "::notice::HOMEBREW_TAP_DEPLOY_KEY is not set; skipping the Homebrew tap update"
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          fi
-      - uses: actions/checkout@v7
-        if: steps.gate.outputs.enabled == 'true'
-        with:
-          ref: ${{ env.TAG }}
-      - name: Check out the tap
-        if: steps.gate.outputs.enabled == 'true'
-        uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/homebrew-tap
-          ssh-key: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
-          path: tap
-      - name: Update the formula
-        if: steps.gate.outputs.enabled == 'true'
-        env:
-          OWNER: ${{ github.repository_owner }}
-          REPO: ${{ github.event.repository.name }}
-        run: |
-          mkdir -p tap/Formula
-          scripts/render-formula.sh "$OWNER" "$REPO" "$TAG" "$SHA256" > tap/Formula/uvcctl.rb
-          cd tap
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 - <<'PY'
-          import re
-          row = "| [uvcctl](https://github.com/{o}/{r}) | `brew install {o}/tap/uvcctl` | Control UVC cameras on macOS, with live detection and an MCP server |".format(o=__import__("os").environ["OWNER"], r=__import__("os").environ["REPO"])
-          text = open("README.md").read()
-          lines = text.split("\n")
-          for i, line in enumerate(lines):
-              if line.startswith("| [uvcctl]("):
-                  lines[i] = row
-                  break
-          else:
-              last = max(i for i, line in enumerate(lines) if line.startswith("| ["))
-              lines.insert(last + 1, row)
-          open("README.md", "w").write("\n".join(lines))
-          PY
-          git add Formula/uvcctl.rb README.md
-          if git diff --cached --quiet; then
-            echo "The formula is already up to date"
-          else
-            git commit -m "uvcctl ${TAG#v}"
-            git push
           fi
