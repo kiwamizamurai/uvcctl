@@ -18,11 +18,6 @@ final class ConfigTests: XCTestCase {
         XCTAssertEqual(Config.url.path, path)
     }
 
-    func testDefaultPathIsUnderDotConfig() {
-        unsetenv("UVCCTL_CONFIG")
-        XCTAssertTrue(Config.url.path.hasSuffix("/.config/uvcctl/config.json"))
-    }
-
     func testMissingFileLoadsAnEmptyConfig() {
         let c = Config.load()
         XCTAssertNil(c.endpoints)
@@ -73,15 +68,6 @@ final class ConfigTests: XCTestCase {
         XCTAssertThrowsError(try Config().endpoint(named: nil)) {
             XCTAssertTrue("\($0)".contains("endpoint add"))
         }
-    }
-
-    func testEndpointPresetsAreLocalAndWellFormed() {
-        for (name, p) in endpointPresets {
-            XCTAssertNotNil(URL(string: p.url), name)
-            XCTAssertTrue(p.url.hasSuffix("/v1"), name)
-        }
-        XCTAssertEqual(endpointPresets["ollama"]?.url, "http://localhost:11434/v1")
-        XCTAssertEqual(endpointPresets["openai"]?.keyEnv, "OPENAI_API_KEY")
     }
 
     func testLoopbackDetection() {

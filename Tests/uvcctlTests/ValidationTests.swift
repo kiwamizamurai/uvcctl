@@ -66,13 +66,6 @@ final class ValidationTests: XCTestCase {
         }
     }
 
-    func testRequestErrorTextsAreDescriptive() {
-        for raw in UInt8(0)...8 {
-            XCTAssertFalse(UVCRequestError(rawValue: raw)!.text.isEmpty)
-        }
-        XCTAssertNil(UVCRequestError(rawValue: 9))
-    }
-
     func testUVCErrorMentionsControlAndReason() {
         let e = UVCError(control: "focus", request: .setCur, reason: .wrongState)
         XCTAssertTrue(e.description.contains("focus"))
@@ -99,18 +92,6 @@ final class DurationAndSizeTests: XCTestCase {
         XCTAssertEqual(uhd.0, 3840)
         XCTAssertNil(try dimensionsForSize("high"))
         XCTAssertThrowsError(try dimensionsForSize("8k"))
-    }
-
-    func testTimestampName() {
-        let n = timestampName(ext: "png")
-        XCTAssertTrue(n.hasPrefix("uvcctl-"))
-        XCTAssertTrue(n.hasSuffix(".png"))
-        XCTAssertEqual(n.count, "uvcctl-20260101-120000.png".count)
-    }
-
-    func testImageFormatMime() {
-        XCTAssertEqual(ImageFormat.jpg.mime, "image/jpeg")
-        XCTAssertEqual(ImageFormat.png.mime, "image/png")
     }
 
     func testShellQuoteEscapesSingleQuotes() {

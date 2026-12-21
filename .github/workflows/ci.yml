@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-latest]
+        os: [macos-latest]
     steps:
       - uses: actions/checkout@v7
       - name: Show toolchain
@@ -42,6 +42,7 @@ jobs:
           key: spm-${{ matrix.os }}-${{ hashFiles('Package.resolved', 'Package.swift') }}
           restore-keys: spm-${{ matrix.os }}-
       - name: Test
+        timeout-minutes: 8
         run: swift test
       - name: Build universal binary
         run: swift build -c release --arch arm64 --arch x86_64

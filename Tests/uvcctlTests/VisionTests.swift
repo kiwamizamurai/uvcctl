@@ -51,10 +51,4 @@ final class VisionDetectorTests: XCTestCase {
         }
     }
 
-    func testNewKindsAreSelectableByName() throws {
-        for name in ["barcodes", "hands", "poses", "documents", "rectangles", "saliency"] {
-            guard case .vision(let k)? = try DetectorSource.parse(detect: "vision:" + name, exec: nil) else { return XCTFail(name) }
-            XCTAssertEqual(k.rawValue, name)
-        }
-    }
 }

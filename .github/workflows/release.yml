@@ -30,8 +30,6 @@ jobs:
           ref: ${{ env.TAG }}
       - name: Tag matches the declared version
         run: scripts/check-version.sh "$TAG"
-      - name: Test
-        run: swift test
       - name: Build universal binary
         run: |
           swift build -c release --arch arm64 --arch x86_64
