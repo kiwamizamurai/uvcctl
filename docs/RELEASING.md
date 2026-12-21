@@ -3,7 +3,7 @@
 ## One-time setup
 
 1. Create a public repository named `homebrew-tap` under the same account or organization as this repository. Homebrew resolves `brew install <owner>/tap/uvcctl` to `<owner>/homebrew-tap`.
-2. Create a fine-grained personal access token that can write contents of that one repository only, and save it as the Actions secret `HOMEBREW_TAP_TOKEN` in this repository.
+2. Generate a key pair with `ssh-keygen -t ed25519 -N "" -f tap_key`, add `tap_key.pub` to the tap repository as a deploy key with write access (`gh repo deploy-key add tap_key.pub --allow-write -R <owner>/homebrew-tap`), and save `tap_key` as the Actions secret `HOMEBREW_TAP_DEPLOY_KEY` in this repository (`gh secret set HOMEBREW_TAP_DEPLOY_KEY < tap_key`). Delete the local key files afterwards.
 
 Without the secret, the release still publishes the GitHub release and the `homebrew` job reports a notice and does nothing.
 
