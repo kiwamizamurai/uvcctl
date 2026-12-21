@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uvcctl — Control UVC cameras on macOS</title>
+<meta name="description" content="A macOS CLI for UVC cameras: PTZ, zoom and exposure control, live preview with object detection, OCR and VLM overlays, and an MCP server.">
+<meta property="og:title" content="uvcctl">
+<meta property="og:description" content="Control UVC cameras on macOS. Live detection. MCP server.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#fff;--fg:#37352f;--muted:#787774;--line:#e9e9e7;--soft:#f7f7f5;--ink:#111;--accent:#2383e2;--code:#1f1f1f;--codefg:#e8e8e6}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--fg:#e6e6e4;--muted:#9b9a97;--line:#2f2f2f;--soft:#202020;--ink:#fff;--accent:#5aa9f5;--code:#0f0f0f;--codefg:#e8e8e6}.logo{filter:invert(1)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
+.brand img{width:26px;height:26px}
+.links{display:flex;gap:22px;align-items:center;font-size:14px;color:var(--muted)}
+.links a{text-decoration:none}.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:15px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{opacity:.88}
+.hero{padding:88px 0 56px;text-align:center}
+.hero img.mark{width:84px;height:84px;margin-bottom:28px}
+h1{margin:0 auto;max-width:760px;font-size:clamp(34px,6vw,60px);line-height:1.08;letter-spacing:-.035em;color:var(--ink)}
+.lead{max-width:640px;margin:22px auto 0;font-size:clamp(17px,2.2vw,20px);color:var(--muted)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.term{margin:44px auto 0;max-width:720px;text-align:left;background:var(--code);color:var(--codefg);border-radius:12px;border:1px solid var(--line);overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+.term .bar{display:flex;gap:7px;padding:12px 14px;border-bottom:1px solid #2c2c2c}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#3a3a3a;display:block}
+pre{margin:0;padding:18px 20px;overflow:auto;font:13.5px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.c{color:#8b8b86}.g{color:#7ee0a0}
+section{padding:72px 0;border-top:1px solid var(--line)}
+.eyebrow{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+h2{margin:8px 0 12px;font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-.025em;color:var(--ink)}
+.sub{max-width:640px;margin:0 0 40px;color:var(--muted);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:background .15s,transform .15s}
+.card:hover{background:var(--soft);transform:translateY(-2px)}
+.card .ic{font-size:22px;line-height:1;margin-bottom:14px}
+.card h3{margin:0 0 6px;font-size:17px;color:var(--ink);letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.card code,.sub code,li code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:5px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.split .term{margin:0;max-width:none}
+ul.clean{padding:0;margin:18px 0 0;list-style:none}
+ul.clean li{padding:9px 0;border-top:1px solid var(--line);color:var(--muted)}
+ul.clean li b{color:var(--ink);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tag{padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+.step{padding:22px;border:1px solid var(--line);border-radius:12px}
+.step:before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;margin-bottom:12px}
+.step h3{margin:0 0 6px;font-size:17px;color:var(--ink)}
+.step p{margin:0;color:var(--muted);font-size:15px}
+.tour{display:grid;gap:72px;margin-top:8px}
+.tour .row{display:grid;grid-template-columns:1.25fr 1fr;gap:44px;align-items:center}
+.tour .row.flip{grid-template-columns:1fr 1.25fr}
+.tour .row.flip .shot{order:2}
+.shot{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--soft);box-shadow:0 12px 40px rgba(0,0,0,.10)}
+.shot img{display:block;width:100%;height:auto}
+.shot.narrow{max-width:300px;margin:0 auto}
+.tour h3{margin:0 0 10px;font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;color:var(--ink);line-height:1.2}
+.tour p{margin:0 0 12px;color:var(--muted)}
+.tour .kbd{font:12.5px ui-monospace,Menlo,monospace;background:var(--soft);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--fg)}
+.note{margin-top:10px;font-size:13px;color:var(--muted)}
+.priv{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:32px}
+footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:860px){.tour .row,.tour .row.flip{grid-template-columns:1fr}.tour .row.flip .shot{order:0}.grid,.steps{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.links a.hide{display:none}}
+@media (max-width:560px){pre{white-space:pre-wrap;word-break:break-word;font-size:12.5px}.grid,.steps{grid-template-columns:1fr}.hero{padding:56px 0 40px}section{padding:52px 0}.links{gap:14px}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+<a class="brand" href="#top"><img class="logo" src="icon.svg" alt="">uvcctl</a>
+<div class="links"><a class="hide" href="#tour">Tour</a><a class="hide" href="#features">Features</a><a class="hide" href="#detect">Detection</a><a class="hide" href="#mcp">MCP</a><a href="https://github.com/kiwamizamurai/uvcctl">GitHub</a></div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+<img class="mark logo" src="icon.svg" alt="uvcctl logo">
+<h1>Your UVC camera, fully in your control.</h1>
+<p class="lead">Zoom, pan, tilt, focus and exposure from the terminal. A live preview that sees objects, reads text and answers questions. An MCP server for your AI agents.</p>
+<div class="cta">
+<a class="btn" href="#install">Install with Homebrew</a>
+<a class="btn ghost" href="https://github.com/kiwamizamurai/uvcctl">View on GitHub</a>
+</div>
+<div class="term"><div class="bar"><i></i><i></i><i></i></div>
+<pre><span class="c"># move the camera while another app is streaming</span>
+$ uvcctl set zoom 2
+$ uvcctl set pan-tilt 7200 -3600
+
+<span class="c"># open a live preview with OCR and translation</span>
+$ uvcctl preview --detect text --translate-to Japanese
+
+<span class="c"># ask what the camera sees</span>
+$ uvcctl ask "What is on the desk?"</pre></div>
+</div></header>
+
+<section id="tour"><div class="wrap">
+<div class="eyebrow">See it in action</div>
+<h2>This is the real interface.</h2>
+<p class="sub">The window, the corner overlays and the detection boxes are real uvcctl output from an OKIOCAM S2 Pro. The scene behind them is an illustration.</p>
+<div class="tour">
+<div class="row">
+<figure class="shot"><img src="img/preview.jpg" width="1600" height="935" alt="The uvcctl preview window over an illustrated desk with a parcel and a circuit board, with the camera name, resolution and frame rate in one corner, a clock in another, and zoom, pan, tilt, exposure and white balance in the bottom corner" loading="lazy"></figure>
+<div>
+<h3>A live preview with a HUD.</h3>
+<p>Camera name, resolution and fps, a clock, and the current zoom, pan, tilt, exposure and white balance sit in the four corners. Show or hide each one.</p>
+<p>Press <span class="kbd">i</span> for the HUD, <span class="kbd">g</span> for a grid and <span class="kbd">?</span> for every shortcut.</p>
+</div>
+</div>
+<div class="row flip">
+<figure class="shot"><img src="img/detect.jpg" width="1600" height="935" alt="The preview with text detection on: coloured boxes around the printed text and QR code on a shipping box and a circuit board, each with its recognized text and a confidence score" loading="lazy"></figure>
+<div>
+<h3>Detection drawn on live video.</h3>
+<p>Apple Vision finds text, faces, people, barcodes, hands and more, with no setup. Boxes are coloured by class and carry a confidence score.</p>
+<p>The status chip shows the detector latency: 51 ms here, on an Apple M4.</p>
+<div class="note">The boxes come from running uvcctl's text and barcode detectors on the illustrated scene. The QR code is a real one and its payload is decoded.</div>
+</div>
+</div>
+<div class="row">
+<figure class="shot narrow"><img src="img/panel.png" width="520" height="921" alt="The Camera Controls panel with a checkbox for automatic white balance and sliders for backlight compensation, brightness, contrast, exposure time, focus, gamma, hue, pan and tilt, power line frequency, saturation and sharpness" loading="lazy"></figure>
+<div>
+<h3>Only the controls your camera has.</h3>
+<p>The settings panel is built from what the camera reports: a slider for each range, a checkbox for each automatic mode. Another camera shows other controls.</p>
+<p>Open it with <span class="kbd">p</span>. Changes are validated and written over USB while the video keeps running.</p>
+</div>
+</div>
+</div>
+</div></section>
+
+<section id="features"><div class="wrap">
+<div class="eyebrow">Features</div>
+<h2>Everything a camera can do, one command away.</h2>
+<p class="sub">macOS gives apps no public API for most UVC controls. uvcctl talks to the camera over USB control transfers, so it works while another app is streaming.</p>
+<div class="grid">
+<div class="card"><div class="ic">🎛</div><h3>Camera controls</h3><p>Zoom, pan/tilt, focus, exposure and white balance. Values are validated, and errors are explained.</p></div>
+<div class="card"><div class="ic">🖥</div><h3>Live preview</h3><p>A native window with a HUD, grid, menu bar and a controls panel with sliders.</p></div>
+<div class="card"><div class="ic">🎞</div><h3>Capture and record</h3><p><code>capture</code>, <code>record</code>, <code>timelapse</code> and an MJPEG <code>stream</code>.</p></div>
+<div class="card"><div class="ic">🔍</div><h3>Detection</h3><p>Faces, people, animals, text, barcodes, hands, poses, masks and anomalies with Apple Vision.</p></div>
+<div class="card"><div class="ic">🌐</div><h3>Live translation</h3><p>Read text in the frame and translate it in place with your own endpoint.</p></div>
+<div class="card"><div class="ic">💾</div><h3>Presets and hotplug</h3><p>Save a setup and restore it automatically when the camera is plugged in.</p></div>
+</div>
+</div></section>
+
+<section id="detect"><div class="wrap split">
+<div>
+<div class="eyebrow">Bring your own models</div>
+<h2>Plug in any detector. Nothing is bundled.</h2>
+<p class="sub" style="margin-bottom:0">Register a command that prints JSON. uvcctl draws boxes, masks and labels on the live preview. Keep the model loaded for real time.</p>
+<ul class="clean">
+<li><b>YOLO, SAM, anomalib</b> or your own script</li>
+<li><b>Real time</b> with <code>--live</code>: about 20 detections per second on an M4</li>
+<li><b>Private by design</b>: frames go only to endpoints you registered</li>
+</ul>
+</div>
+<div class="term"><div class="bar"><i></i><i></i><i></i></div>
+<pre>$ uvcctl detector add yolo --live \
+    --exec "python3 yolo-live.py \
+            yolo11m-seg.pt"
+
+$ uvcctl preview --detect yolo --every 30ms
+<span class="c"># boxes, masks and labels on live video</span></pre></div>
+</div></section>
+
+<section id="mcp"><div class="wrap split">
+<div class="term"><div class="bar"><i></i><i></i><i></i></div>
+<pre>$ uvcctl mcp
+
+<span class="c"># tools exposed to your agent</span>
+list_cameras   list_controls
+get_control    set_control    reset_controls
+capture        detect         ask</pre></div>
+<div>
+<div class="eyebrow">For AI agents</div>
+<h2>An MCP server on the latest spec.</h2>
+<p class="sub" style="margin-bottom:0">Let an agent look through the camera and move it. Stateless, over stdio, following protocol 2026-07-28.</p>
+<div class="tags"><span class="tag">stdio</span><span class="tag">stateless</span><span class="tag">8 tools</span><span class="tag">image results</span></div>
+</div>
+</div></section>
+
+<section id="install"><div class="wrap">
+<div class="eyebrow">Get started</div>
+<h2>Three steps.</h2>
+<p class="sub">Requires macOS 14 or later and a UVC-compliant camera.</p>
+<div class="steps">
+<div class="step"><h3>Install</h3><p><code>brew install kiwamizamurai/tap/uvcctl</code></p></div>
+<div class="step"><h3>List your camera</h3><p><code>uvcctl list</code> shows the controls it supports.</p></div>
+<div class="step"><h3>Open the preview</h3><p><code>uvcctl preview</code> and press <code>?</code> for shortcuts.</p></div>
+</div>
+</div></section>
+
+<section><div class="wrap"><div class="priv">
+<div class="eyebrow">Privacy</div>
+<h2 style="margin-top:8px">Your frames stay yours.</h2>
+<p class="sub" style="margin:0">uvcctl has no telemetry and bundles no models. Camera frames leave your Mac only for endpoints you register yourself.</p>
+</div></div></section>
+
+<footer><div class="wrap"><span>uvcctl · MIT License</span><span><a href="https://github.com/kiwamizamurai/uvcctl">GitHub</a> · <a href="https://github.com/kiwamizamurai/uvcctl/releases">Releases</a></span></div></footer>
+</body>
+</html>
